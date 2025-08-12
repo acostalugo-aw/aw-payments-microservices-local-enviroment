@@ -1,0 +1,104 @@
+services:
+  aw-payments-compliance-service:
+    build:
+      context: ../aw-payments-compliance-service
+      dockerfile: Dockerfile
+      target: development
+      args:
+        - GITHUB_TOKEN=${GITHUB_TOKEN}
+    container_name: aw-payments-compliance-service-dev
+    restart: unless-stopped
+    env_file:
+      - ./enviroments/.env
+      - ./enviroments/compliance.env
+    ports:
+      - "3003:3003"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - aw-payments-network
+    volumes:
+      - ../aw-payments-compliance-service:/usr/src/app
+      - /usr/src/app/node_modules
+    command: [ "npm", "run", "start:dev" ]
+
+  aw-payments-service-bvnk-provider:
+    build:
+      context: ../aw-payments-service-bvnk-provider
+      dockerfile: Dockerfile
+      target: development
+      args:
+        - GITHUB_TOKEN=${GITHUB_TOKEN}
+    container_name: aw-payments-service-bvnk-provider-dev
+    restart: unless-stopped
+    env_file:
+      - ./enviroments/.env
+      - ./enviroments/bvnk-provider.env
+    ports:
+      - "3004:3004"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - aw-payments-network
+    volumes:
+      - ../aw-payments-service-bvnk-provider:/usr/src/app
+      - /usr/src/app/node_modules
+    command: [ "npm", "run", "start:dev" ]
+
+  aw-payments-notifications-service:
+    build:
+      context: ../aw-payments-notifications-service
+      dockerfile: Dockerfile
+      target: development
+      args:
+        - GITHUB_TOKEN=${GITHUB_TOKEN}
+    container_name: aw-payments-notifications-service-dev
+    restart: unless-stopped
+    env_file:
+      - ./enviroments/.env
+      - ./enviroments/notifications.env
+    ports:
+      - "3002:3002"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - aw-payments-network
+    volumes:
+      - ../aw-payments-notifications-service:/usr/src/app
+      - /usr/src/app/node_modules
+    command: [ "npm", "run", "start:dev" ]
+
+  aw-payments-service-identity:
+    build:
+      context: ../aw-payments-service-identity
+      dockerfile: Dockerfile
+      target: development
+      args:
+        - GITHUB_TOKEN=${GITHUB_TOKEN}
+    container_name: aw-payments-service-identity-dev
+    restart: unless-stopped
+    env_file:
+      - ./enviroments/.env
+      - ./enviroments/identity.env
+    ports:
+      - "3001:3001"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - aw-payments-network
+    volumes:
+      - ../aw-payments-service-identity:/usr/src/app
+      - /usr/src/app/node_modules
+    command: [ "npm", "run", "start:dev" ]
+
+volumes:
+  mongodb_data:
+    driver: local
+
+networks:
+  aw-payments-network:
+    driver: bridge
