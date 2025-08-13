@@ -13,9 +13,9 @@ services:
       - ./enviroments/compliance.env
     ports:
       - "3003:3003"
-    depends_on:
-      mongodb:
-        condition: service_healthy
+    # depends_on:
+    #   mongodb:
+    #     condition: service_healthy
     networks:
       - aw-payments-network
     volumes:
@@ -37,9 +37,9 @@ services:
       - ./enviroments/bvnk-provider.env
     ports:
       - "3004:3004"
-    depends_on:
-      mongodb:
-        condition: service_healthy
+    # depends_on:
+    #   mongodb:
+    #     condition: service_healthy
     networks:
       - aw-payments-network
     volumes:
@@ -61,9 +61,9 @@ services:
       - ./enviroments/notifications.env
     ports:
       - "3002:3002"
-    depends_on:
-      mongodb:
-        condition: service_healthy
+    # depends_on:
+    #   mongodb:
+    #     condition: service_healthy
     networks:
       - aw-payments-network
     volumes:
@@ -85,13 +85,37 @@ services:
       - ./enviroments/identity.env
     ports:
       - "3001:3001"
-    depends_on:
-      mongodb:
-        condition: service_healthy
+    # depends_on:
+    #   mongodb:
+    #     condition: service_healthy
     networks:
       - aw-payments-network
     volumes:
       - ../aw-payments-service-identity:/usr/src/app
+      - /usr/src/app/node_modules
+    command: [ "npm", "run", "start:dev" ]
+  
+  aw-payments-webhooks-service:
+    build:
+      context: ../aw-payments-webhooks-service
+      dockerfile: Dockerfile
+      target: development
+      args:
+        - GITHUB_TOKEN=${GITHUB_TOKEN}
+    container_name: aw-payments-webhooks-service-dev
+    restart: unless-stopped
+    env_file:
+      - ./enviroments/.env
+      - ./enviroments/webhooks.env
+    ports:
+      - "3005:3005"
+    # depends_on:
+    #   mongodb:
+    #     condition: service_healthy
+    networks:
+      - aw-payments-network
+    volumes:
+      - ../aw-payments-webhooks-service:/usr/src/app
       - /usr/src/app/node_modules
     command: [ "npm", "run", "start:dev" ]
 
